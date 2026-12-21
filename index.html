@@ -35,8 +35,13 @@ h1.title span{display:inline-block;animation:dance 1.6s ease-in-out infinite}
 .stat{background:var(--card);border:1px solid #ffffff2a;border-radius:16px;padding:10px 16px;text-align:center;min-width:96px;backdrop-filter:blur(6px)}
 .stat b{font-size:22px;display:block}
 .stat small{color:var(--mut)}
-.xpbar{height:14px;background:#ffffff22;border-radius:99px;overflow:hidden;max-width:520px;margin:8px auto 4px}
-.xpfill{height:100%;width:0;background:repeating-linear-gradient(45deg,#ffd166 0 14px,#ff9f43 14px 28px);border-radius:99px;transition:width .8s cubic-bezier(.2,1.2,.4,1);animation:stripes 1s linear infinite}
+.xpwrap{max-width:520px;margin:10px auto 4px;width:100%}
+.xplabels{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:800;margin:0 2px 6px}
+.xplabels .xpcount{color:#ffd166;white-space:nowrap}
+.xpbar{height:26px;background:#0d0625cc;border:2px solid #ffffff55;border-radius:99px;overflow:hidden;box-shadow:inset 0 2px 8px #000a,0 4px 14px #0005;position:relative}
+.xpfill{height:100%;width:0;min-width:0;background:repeating-linear-gradient(45deg,#ffd166 0 14px,#ff9f43 14px 28px);border-radius:99px;transition:width .9s cubic-bezier(.2,1.2,.4,1);animation:stripes 1s linear infinite;box-shadow:0 0 14px #ffb70399;position:relative}
+.xpfill::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#ffffff66,transparent 55%);border-radius:99px}
+.xpnext{text-align:center;color:var(--mut);font-size:14px;font-weight:700;margin:7px 0 0}
 @keyframes stripes{to{background-position:40px 0}}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:18px}
 @media(max-width:480px){.grid{grid-template-columns:1fr 1fr}}
@@ -114,7 +119,11 @@ body.noanim *{animation:none!important;transition:none!important}
       <div class="stat"><b id="mLevel">1</b><small>niveau ⭐</small></div>
       <div class="stat"><b id="mXp">0</b><small>XP</small></div>
     </div>
-    <div class="xpbar"><div class="xpfill" id="mXpFill"></div></div>
+    <div class="xpwrap" role="progressbar" aria-label="Progression vers le niveau suivant" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="mXpBar">
+      <div class="xplabels"><span id="mXpLevel">⭐ Niveau 1 → 2</span><span class="xpcount" id="mXpCount">0 / 100 XP</span></div>
+      <div class="xpbar"><div class="xpfill" id="mXpFill"></div></div>
+      <p class="xpnext" id="mXpNext">Encore 100 XP pour passer au niveau suivant</p>
+    </div>
     <button class="bigbtn" id="enterBtn">▶ Entrer dans mon univers</button>
     <div class="grid" id="menuGrid"></div>
     <div class="toggles">
@@ -130,6 +139,11 @@ body.noanim *{animation:none!important;transition:none!important}
       <button class="btn" id="backMenu">← Menu</button>
       <b style="font-size:20px">🌌 Mon Univers</b>
       <span class="stat" style="min-width:auto;padding:8px 13px"><b style="font-size:16px" id="hXp">0 XP</b></span>
+    </div>
+    <div class="xpwrap" role="progressbar" aria-label="Progression vers le niveau suivant" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hXpBar">
+      <div class="xplabels"><span id="hXpLevel">⭐ Niveau 1 → 2</span><span class="xpcount" id="hXpCount">0 / 100 XP</span></div>
+      <div class="xpbar"><div class="xpfill" id="hXpFill"></div></div>
+      <p class="xpnext" id="hXpNext">Encore 100 XP pour passer au niveau suivant</p>
     </div>
     <div class="challenge" id="challenge"></div>
     <div class="grid" id="homeGrid"></div>
@@ -179,8 +193,22 @@ const byId=id=>ACT.find(a=>a.id===id);
 const dayIdx=()=>Math.floor(Date.now()/86400000);
 function level(){return Math.floor(S.xp/100)+1}
 function refreshStats(){
-  $("#mStreak").textContent=S.streak;$("#mLevel").textContent=level();$("#mXp").textContent=S.xp;
-  $("#mXpFill").style.width=(S.xp%100)+"%";$("#hXp").textContent=S.xp+" XP · Niv. "+level();
+  const lvl=level(),inLevel=((S.xp%100)+100)%100,left=100-inLevel;
+  /* Remplissage visible dès le premier XP : minimum 7 % dès que inLevel > 0,
+     sinon 0 % mais la piste épaisse et étiquetée reste bien visible. */
+  const pct=inLevel===0?0:Math.max(7,inLevel);
+  $("#mStreak").textContent=S.streak;$("#mLevel").textContent=lvl;$("#mXp").textContent=S.xp;
+  $("#hXp").textContent=S.xp+" XP · Niv. "+lvl;
+  [["#mXpBar","#mXpFill","#mXpLevel","#mXpCount","#mXpNext"],
+   ["#hXpBar","#hXpFill","#hXpLevel","#hXpCount","#hXpNext"]].forEach(([bar,fill,lv,count,next])=>{
+    const b=$(bar),f=$(fill);if(!b||!f)return;
+    b.setAttribute("aria-valuenow",inLevel);
+    b.setAttribute("aria-valuetext",inLevel+" XP sur 100, encore "+left+" XP pour le niveau "+(lvl+1));
+    f.style.width=pct+"%";
+    $(lv).textContent="⭐ Niveau "+lvl+" → "+(lvl+1);
+    $(count).textContent=inLevel+" / 100 XP";
+    $(next).textContent="Encore "+left+" XP pour passer au niveau suivant";
+  });
   document.querySelectorAll(".card").forEach(c=>c.classList.toggle("isdone",!!S.done[todayKey()+":"+c.dataset.id]));
 }
 function markDone(id,btn){
