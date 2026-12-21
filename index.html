@@ -112,6 +112,53 @@ pre{background:#241a4d;color:#e9e2ff;border-radius:16px;padding:16px;overflow:au
 .moon{font-size:80px;text-align:center;animation:bob 3s ease-in-out infinite;line-height:1.15}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .topbar .brand{font-family:"Bricolage Grotesque","Archivo",sans-serif;font-size:23px;font-weight:800}
+
+/* ===== ANIMATIONS RENFORCÉES (fidèles à la version présentée) ===== */
+.blob{opacity:.75;animation:drift 9s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(0,0) scale(1) rotate(0)}to{transform:translate(90px,60px) scale(1.28) rotate(25deg)}}
+.part{clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 6px currentColor)}
+@keyframes floaty{from{translate:0 0;rotate:0deg}to{translate:18px -46px;rotate:160deg}}
+@keyframes twinkle{from{opacity:.15;scale:.6}to{opacity:1;scale:1.35}}
+.screen.on{animation:zoomIn .65s cubic-bezier(.2,1.35,.4,1)}
+@keyframes zoomIn{from{opacity:0;transform:scale(.9) rotate(-1.2deg) translateY(26px);filter:blur(10px)}60%{filter:blur(2px)}to{opacity:1;transform:none;filter:blur(0)}}
+.badge{animation:pop .5s cubic-bezier(.2,1.6,.4,1) both,badgeWiggle 2.6s ease-in-out 1s infinite;position:relative;overflow:hidden}
+@keyframes badgeWiggle{0%,100%{rotate:-1.5deg}50%{rotate:1.5deg;scale:1.05}}
+h1.title span{animation:dance 1.5s ease-in-out infinite;text-shadow:0 6px 0 #241a4d14}
+@keyframes dance{0%,100%{transform:translateY(0) rotate(-4deg) scale(1)}50%{transform:translateY(-16px) rotate(4deg) scale(1.08)}}
+.pill{animation:cascade .6s both,pillFloat 3s ease-in-out infinite}
+.pill:nth-child(2){animation-delay:.13s,.4s}.pill:nth-child(3){animation-delay:.21s,.8s}
+@keyframes pillFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
+.xpfill{background-size:40px 100%}
+.xpwrap{animation:cascade .6s both;animation-delay:.28s}
+.grid .tile{will-change:transform}
+.tile{transition:transform .18s ease-out,box-shadow .18s}
+.tile:hover{box-shadow:0 22px 40px #241a4d26}
+.tile .icowrap{animation:bob 1.9s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg) scale(1)}50%{transform:translateY(-10px) rotate(6deg) scale(1.1)}}
+@keyframes cascade{from{opacity:0;transform:translateY(46px) scale(.85) rotate(-2deg)}60%{opacity:1}to{opacity:1;transform:none}}
+.bigbtn{animation:gradmove 3s ease infinite,bigPulse 1.8s ease-in-out infinite}
+.bigbtn:hover{transform:translateY(-4px) scale(1.02)}
+@keyframes bigPulse{0%,100%{box-shadow:0 16px 36px #ec489955}50%{box-shadow:0 22px 52px #ec489999}}
+.btn{transition:transform .15s,box-shadow .15s;position:relative;overflow:hidden}
+.btn:hover{transform:translateY(-3px);box-shadow:0 14px 26px #241a4d22}
+.ripple{position:absolute;border-radius:50%;background:#ffffffaa;transform:scale(0);animation:rippleA .6s ease-out forwards;pointer-events:none}
+@keyframes rippleA{to{transform:scale(4);opacity:0}}
+.challenge{animation:cascade .55s both,challengeGlow 2.2s ease-in-out infinite}
+@keyframes challengeGlow{0%,100%{box-shadow:0 12px 28px #ec489922}50%{box-shadow:0 18px 46px #f59e0b66}}
+.spark{font-size:24px;animation:twinkle 1s ease-in-out infinite alternate,sparkSpin 3s linear infinite}
+@keyframes sparkSpin{to{rotate:360deg}}
+.bigico{animation:bob 2s ease-in-out infinite}
+.underline{animation:slidebg 1.4s linear infinite,underlineGrow 1.6s ease-in-out infinite alternate;transform-origin:left}
+@keyframes underlineGrow{from{width:70px}to{width:170px}}
+.timer.pulse{animation:pulse .9s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.14) rotate(-1deg);color:var(--violet)}}
+.confetti{animation:fall linear forwards,sway .7s ease-in-out infinite alternate}
+@keyframes sway{from{margin-left:-16px}to{margin-left:16px}}
+@keyframes fall{to{transform:translateY(112dvh) rotate(900deg);opacity:.95}}
+.flipin{transition:transform .75s cubic-bezier(.3,1.4,.4,1)}
+.moon{animation:bob 2.4s ease-in-out infinite}
+.toggle{transition:transform .15s}.toggle:hover{transform:translateY(-2px) scale(1.03)}
+.done{animation:pop .4s cubic-bezier(.2,1.6,.4,1),badgeWiggle 2s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}}
 body.noanim *{animation:none!important;transition:none!important}
 </style>
@@ -274,8 +321,21 @@ $("#tglHaptic").onchange=e=>{S.haptic=e.target.checked;save();haptic("confirm")}
 $("#tglAnim").onchange=e=>{S.anim=e.target.checked;save();document.body.classList.toggle("noanim",!S.anim);haptic("confirm")};
 /* particules pastel */
 (function(){const w=$("#parts"),cols=["#a855f7","#ec4899","#f59e0b","#06b6d4","#22c55e"];
-for(let i=0;i<26;i++){const s=document.createElement("div");s.className="part";const z=3+Math.random()*5;
-s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${z}px;height:${z}px;background:${cols[i%cols.length]};animation-duration:${3+Math.random()*4}s,${1.4+Math.random()*2}s;animation-delay:${-Math.random()*4}s,${-Math.random()*2}s`;w.appendChild(s)}})();
+for(let i=0;i<26;i++){const s=document.createElement("div");s.className="part";const z=7+Math.random()*9;
+s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${z}px;height:${z}px;background:${cols[i%cols.length]};color:${cols[i%cols.length]};animation-duration:${3+Math.random()*4}s,${1.4+Math.random()*2}s;animation-delay:${-Math.random()*4}s,${-Math.random()*2}s`;w.appendChild(s)}})();
+
+/* ---------- compteurs animés, vague, cascade libérée ---------- */
+function countUp(el,to){if(!el)return;const from=parseInt(el.dataset.v||"0",10)||0;el.dataset.v=to;
+  if(!S.anim||from===to){el.textContent=to;return}
+  const t0=performance.now();(function step(t){const k=Math.min(1,(t-t0)/700),e=1-Math.pow(1-k,3);
+    el.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(step)})(t0)}
+const _refreshStats=refreshStats;
+refreshStats=function(){_refreshStats();countUp($("#mStreak"),S.streak);countUp($("#mLevel"),level());countUp($("#mXp"),S.xp)};
+document.addEventListener("pointerdown",e=>{if(!S.anim)return;const b=e.target.closest(".btn,.bigbtn,.tile,.toggle");if(!b)return;
+  const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height),sp=document.createElement("span");
+  sp.className="ripple";sp.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
+  b.appendChild(sp);setTimeout(()=>sp.remove(),650)});
+setTimeout(()=>document.querySelectorAll(".tile").forEach(el=>el.style.animation=""),1400);
 /* ---------- minuteurs ---------- */
 let timers=[];
 function stopTimers(){timers.forEach(t=>clearInterval(t));timers=[]}
